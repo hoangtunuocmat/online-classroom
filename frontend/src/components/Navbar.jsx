@@ -13,6 +13,7 @@ import {
   Menu,
   X,
   Layers,
+  Award,
 } from 'lucide-react';
 
 const NavLinkPill = ({ to, icon: Icon, label, active }) => (
@@ -76,12 +77,20 @@ const Navbar = () => {
 
             {/* Student Navigation */}
             {isStudent && (
-              <NavLinkPill
-                to="/student/my-courses"
-                icon={LayoutDashboard}
-                label="Lớp học của tôi"
-                active={isActive('/student/my-courses')}
-              />
+              <>
+                <NavLinkPill
+                  to="/student/my-courses"
+                  icon={LayoutDashboard}
+                  label="Lớp học của tôi"
+                  active={isActive('/student/my-courses')}
+                />
+                <NavLinkPill
+                  to="/student/grades"
+                  icon={Award}
+                  label="Bảng điểm"
+                  active={isActive('/student/grades')}
+                />
+              </>
             )}
 
             {/* Teacher Navigation */}
@@ -134,7 +143,11 @@ const Navbar = () => {
           <div className="hidden md:flex items-center space-x-3">
             {isAuthenticated ? (
               <div className="flex items-center gap-3">
-                <div className="flex items-center gap-2.5 pl-3 border-l border-slate-200">
+                <Link
+                  to="/profile"
+                  title="Hồ sơ cá nhân & Đổi mật khẩu"
+                  className="flex items-center gap-2.5 pl-3 pr-2 py-1 rounded-xl border-l border-slate-200 hover:bg-slate-100/80 transition-colors"
+                >
                   <div className="relative">
                     <img
                       src={user.avatar || `https://api.dicebear.com/7.x/initials/svg?seed=${user.fullName}`}
@@ -157,7 +170,7 @@ const Navbar = () => {
                       {user.role}
                     </span>
                   </div>
-                </div>
+                </Link>
 
                 <motion.button
                   whileHover={{ scale: 1.08 }}
@@ -219,13 +232,22 @@ const Navbar = () => {
               Tất cả Khóa học
             </Link>
             {isStudent && (
-              <Link
-                to="/student/my-courses"
-                onClick={() => setMobileMenuOpen(false)}
-                className="block px-3 py-2 rounded-xl text-base font-medium text-slate-700 hover:bg-slate-100"
-              >
-                Lớp học của tôi
-              </Link>
+              <>
+                <Link
+                  to="/student/my-courses"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="block px-3 py-2 rounded-xl text-base font-medium text-slate-700 hover:bg-slate-100"
+                >
+                  Lớp học của tôi
+                </Link>
+                <Link
+                  to="/student/grades"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="block px-3 py-2 rounded-xl text-base font-medium text-slate-700 hover:bg-slate-100"
+                >
+                  Bảng điểm & Lịch nộp bài
+                </Link>
+              </>
             )}
             {isTeacher && (
               <>
@@ -274,7 +296,11 @@ const Navbar = () => {
             <div className="pt-3 border-t border-slate-200">
               {isAuthenticated ? (
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
+                  <Link
+                    to="/profile"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="flex items-center gap-2"
+                  >
                     <img
                       src={user.avatar || `https://api.dicebear.com/7.x/initials/svg?seed=${user.fullName}`}
                       alt={user.fullName}
@@ -282,9 +308,9 @@ const Navbar = () => {
                     />
                     <div>
                       <p className="text-sm font-bold text-slate-800">{user.fullName}</p>
-                      <p className="text-xs text-slate-500 capitalize">{user.role}</p>
+                      <p className="text-xs text-indigo-600 font-semibold">Hồ sơ cá nhân →</p>
                     </div>
-                  </div>
+                  </Link>
                   <button
                     onClick={() => {
                       setMobileMenuOpen(false);

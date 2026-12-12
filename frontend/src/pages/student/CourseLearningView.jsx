@@ -3,7 +3,11 @@ import { useParams, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import axiosClient from '../../api/axiosClient';
 import LoadingSpinner from '../../components/LoadingSpinner';
+import LessonDiscussion from '../../components/LessonDiscussion';
+import { useAuth } from '../../context/AuthContext';
+import { useToast } from '../../context/ToastContext';
 import { resolveFileUrl } from '../../utils/fileUrl';
+import { getDeadlineBadge } from '../../utils/deadline';
 import { CircularProgressRing, CelebrationBurst } from '../../components/MotionPrimitives';
 import {
   PlayCircle,
@@ -25,6 +29,8 @@ import {
 
 const CourseLearningView = () => {
   const { id } = useParams();
+  const { user, isAdmin, isStudent } = useAuth();
+  const { toast } = useToast();
   const [course, setCourse] = useState(null);
   const [completedLessons, setCompletedLessons] = useState([]);
   const [activeLessonIndex, setActiveLessonIndex] = useState(0);
@@ -86,10 +92,13 @@ const CourseLearningView = () => {
         setCompletedLessons(res.data);
         if (!wasCompleted) {
           setCelebrateKey(Date.now());
+          toast.success('Đã đánh dấu hoàn thành bài học!');
+        } else {
+          toast.info('Đã bỏ đánh dấu hoàn thành bài học');
         }
       }
     } catch (err) {
-      console.error('Error updating progress:', err.message);
+      toast.error(err.message || 'Không thể cập nhật tiến độ');
     }
   };
 
@@ -119,6 +128,7 @@ const CourseLearningView = () => {
 
       if (res.success) {
         setCelebrateKey(Date.now());
+        toast.success('Nộp bài tập thành công!');
         setMessage({
           text: 'Nộp bài tập thành công!',
           type: 'success',
@@ -169,7 +179,10 @@ const CourseLearningView = () => {
     );
   }
 
-  if (!course.isEnrolled) {
+  const isCourseManager =
+    isAdmin || (course.teacher?._id && course.teacher._id === user?._id);
+
+  if (!course.isEnrolled && !isCourseManager) {
     return (
       <div className="max-w-lg mx-auto my-16 p-8 bg-white rounded-3xl border border-slate-200 shadow-sm text-center space-y-4">
         <div className="w-16 h-16 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mx-auto">
@@ -202,9 +215,9 @@ const CourseLearningView = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
         <div className="flex items-center gap-3">
           <Link
-            to="/student/my-courses"
+            to={isCourseManager ? '/teacher/dashboard' : '/student/my-courses'}
             className="p-2 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors"
-            title="Quay lại danh sách lớp học"
+            title="Quay lại"
           >
             <ChevronLeft className="w-5 h-5" />
           </Link>
@@ -282,29 +295,31 @@ const CourseLearningView = () => {
                       </span>
                     </div>
 
-                    {/* Mark complete button */}
-                    <motion.button
-                      whileHover={{ scale: 1.03 }}
-                      whileTap={{ scale: 0.95 }}
-                      onClick={() => toggleLessonProgress(currentLesson._id)}
-                      className={`px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all ${
-                        completedLessons.includes(currentLesson._id)
-                          ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-sm'
-                          : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                      }`}
-                    >
-                      {completedLessons.includes(currentLesson._id) ? (
-                        <>
-                          <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                          Đã hoàn thành
-                        </>
-                      ) : (
-                        <>
-                          <Circle className="w-4 h-4 text-slate-400" />
-                          Đánh dấu đã học
-                        </>
-                      )}
-                    </motion.button>
+                    {/* Mark complete button (Student only) */}
+                    {isStudent && (
+                      <motion.button
+                        whileHover={{ scale: 1.03 }}
+                        whileTap={{ scale: 0.95 }}
+                        onClick={() => toggleLessonProgress(currentLesson._id)}
+                        className={`px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all ${
+                          completedLessons.includes(currentLesson._id)
+                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-sm'
+                            : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                        }`}
+                      >
+                        {completedLessons.includes(currentLesson._id) ? (
+                          <>
+                            <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                            Đã hoàn thành
+                          </>
+                        ) : (
+                          <>
+                            <Circle className="w-4 h-4 text-slate-400" />
+                            Đánh dấu đã học
+                          </>
+                        )}
+                      </motion.button>
+                    )}
                   </div>
 
                   <h2 className="text-2xl font-extrabold text-slate-900">
@@ -411,6 +426,15 @@ const CourseLearningView = () => {
                 </div>
               )}
             </AnimatePresence>
+
+            {/* Lesson Discussion & Q&A */}
+            {currentLesson?._id && (
+              <LessonDiscussion
+                courseId={course._id}
+                lessonId={currentLesson._id}
+                courseTeacherId={course.teacher?._id}
+              />
+            )}
           </div>
 
           {/* Right Sidebar: Progress Ring + Lessons List (1 Col) */}
@@ -496,6 +520,7 @@ const CourseLearningView = () => {
                 const isSelected = selectedAssignment?._id === assign._id;
                 const isGraded = assign.mySubmission?.status === 'graded';
                 const isSubmitted = !!assign.mySubmission;
+                const deadline = getDeadlineBadge(assign.dueDate, isSubmitted);
 
                 return (
                   <motion.div
@@ -508,9 +533,12 @@ const CourseLearningView = () => {
                         : 'bg-white border-slate-200/80 hover:border-slate-300'
                     }`}
                   >
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-center justify-between gap-1.5 flex-wrap">
                       <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
                         Thang điểm: {assign.maxScore}
+                      </span>
+                      <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${deadline.className}`}>
+                        {deadline.label}
                       </span>
                       {isGraded ? (
                         <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">

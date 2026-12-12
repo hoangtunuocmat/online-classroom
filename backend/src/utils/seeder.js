@@ -7,6 +7,7 @@ import Course from '../models/Course.js';
 import Enrollment from '../models/Enrollment.js';
 import Assignment from '../models/Assignment.js';
 import Submission from '../models/Submission.js';
+import Comment from '../models/Comment.js';
 
 dotenv.config({ path: path.resolve('.env') });
 
@@ -24,6 +25,7 @@ const seedData = async () => {
     await Enrollment.deleteMany();
     await Assignment.deleteMany();
     await Submission.deleteMany();
+    await Comment.deleteMany();
 
     // 1. Create Users
     console.log('[Seeder] Seeding Users...');
@@ -241,6 +243,22 @@ const seedData = async () => {
       student: student2._id,
       textSubmission: 'Em đã hoàn thiện bài tập và test thành công bằng Postman. Thầy xem giúp em ạ.',
       status: 'submitted',
+    });
+
+    // 7. Create Sample Lesson Comments (Q&A)
+    console.log('[Seeder] Seeding Lesson Discussions...');
+    await Comment.create({
+      course: course1._id,
+      lessonId: course1.lessons[0]._id,
+      author: student1._id,
+      content: 'Thầy ơi cho em hỏi sự khác biệt chính giữa Mongoose ODM và MongoDB Driver thuần trong Node.js là gì ạ?',
+    });
+
+    await Comment.create({
+      course: course1._id,
+      lessonId: course1.lessons[0]._id,
+      author: teacher1._id,
+      content: 'Chào Nam, Mongoose cung cấp sẵn Schema validation, Middleware hooks (như pre-save băm mật khẩu), Virtuals và Populate giúp code sạch và an toàn hơn nhiều so với Driver thuần em nhé!',
     });
 
     console.log('==================================================');

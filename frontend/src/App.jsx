@@ -2,6 +2,7 @@ import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
 import { AuthProvider } from './context/AuthContext';
+import { ToastProvider } from './context/ToastContext';
 import { PageTransition } from './components/MotionPrimitives';
 
 // Layout components
@@ -19,6 +20,8 @@ import CourseDetail from './pages/CourseDetail';
 // Student pages
 import MyCourses from './pages/student/MyCourses';
 import CourseLearningView from './pages/student/CourseLearningView';
+import MyGrades from './pages/student/MyGrades';
+import Profile from './pages/Profile';
 
 // Teacher pages
 import TeacherDashboard from './pages/teacher/TeacherDashboard';
@@ -44,10 +47,16 @@ const AnimatedRoutes = () => {
           <Route path="/courses" element={<CoursesCatalog />} />
           <Route path="/courses/:id" element={<CourseDetail />} />
 
+          {/* Authenticated Shared Routes (Profile & Learning Room for Student/Owner Teacher/Admin) */}
+          <Route element={<ProtectedRoute allowedRoles={['student', 'teacher', 'admin']} />}>
+            <Route path="/profile" element={<Profile />} />
+            <Route path="/courses/:id/learn" element={<CourseLearningView />} />
+          </Route>
+
           {/* Student Routes */}
           <Route element={<ProtectedRoute allowedRoles={['student']} />}>
             <Route path="/student/my-courses" element={<MyCourses />} />
-            <Route path="/courses/:id/learn" element={<CourseLearningView />} />
+            <Route path="/student/grades" element={<MyGrades />} />
           </Route>
 
           {/* Teacher Routes */}
@@ -76,17 +85,19 @@ const AnimatedRoutes = () => {
 function App() {
   return (
     <AuthProvider>
-      <BrowserRouter>
-        <div className="min-h-screen flex flex-col bg-slate-50 text-slate-800">
-          <Navbar />
+      <ToastProvider>
+        <BrowserRouter>
+          <div className="min-h-screen flex flex-col bg-slate-50 text-slate-800">
+            <Navbar />
 
-          <main className="flex-1">
-            <AnimatedRoutes />
-          </main>
+            <main className="flex-1">
+              <AnimatedRoutes />
+            </main>
 
-          <Footer />
-        </div>
-      </BrowserRouter>
+            <Footer />
+          </div>
+        </BrowserRouter>
+      </ToastProvider>
     </AuthProvider>
   );
 }

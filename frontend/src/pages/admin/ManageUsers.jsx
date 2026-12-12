@@ -2,9 +2,11 @@ import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import axiosClient from '../../api/axiosClient';
 import LoadingSpinner from '../../components/LoadingSpinner';
+import { useToast } from '../../context/ToastContext';
 import { Users, Search, Lock, Unlock, Trash2 } from 'lucide-react';
 
 const ManageUsers = () => {
+  const { toast, confirm } = useToast();
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -45,26 +47,31 @@ const ManageUsers = () => {
         setUsers((prev) =>
           prev.map((u) => (u._id === userId ? { ...u, isActive: res.data.isActive } : u))
         );
+        toast.success(res.message || 'Đã cập nhật trạng thái tài khoản');
       }
     } catch (err) {
-      alert(err.message || 'Thao tác khóa/mở khóa thất bại');
+      toast.error(err.message || 'Thao tác khóa/mở khóa thất bại');
     } finally {
       setTogglingId(null);
     }
   };
 
   const handleDeleteUser = async (userId) => {
-    if (!window.confirm('Bạn có chắc chắn muốn xóa tài khoản này khỏi hệ thống?')) {
-      return;
-    }
+    const ok = await confirm({
+      title: 'Xóa tài khoản người dùng',
+      message: 'Bạn có chắc chắn muốn xóa vĩnh viễn tài khoản này khỏi hệ thống?',
+      confirmText: 'Xóa tài khoản',
+    });
+    if (!ok) return;
 
     try {
       const res = await axiosClient.delete(`/users/${userId}`);
       if (res.success) {
         setUsers((prev) => prev.filter((u) => u._id !== userId));
+        toast.success('Đã xóa người dùng khỏi hệ thống');
       }
     } catch (err) {
-      alert(err.message || 'Xóa người dùng thất bại');
+      toast.error(err.message || 'Xóa người dùng thất bại');
     }
   };
 

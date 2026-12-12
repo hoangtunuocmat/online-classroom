@@ -13,6 +13,7 @@ import courseRoutes from './routes/courseRoutes.js';
 import enrollmentRoutes from './routes/enrollmentRoutes.js';
 import assignmentRoutes from './routes/assignmentRoutes.js';
 import submissionRoutes from './routes/submissionRoutes.js';
+import commentRoutes from './routes/commentRoutes.js';
 
 import { notFound, errorHandler } from './middlewares/errorMiddleware.js';
 
@@ -73,6 +74,7 @@ app.use('/api/courses', courseRoutes);
 app.use('/api/enrollments', enrollmentRoutes);
 app.use('/api/assignments', assignmentRoutes);
 app.use('/api/submissions', submissionRoutes);
+app.use('/api/comments', commentRoutes);
 
 // Error Handling Middlewares
 app.use(notFound);

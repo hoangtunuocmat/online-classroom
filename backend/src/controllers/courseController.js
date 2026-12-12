@@ -2,6 +2,7 @@ import Course from '../models/Course.js';
 import Enrollment from '../models/Enrollment.js';
 import Assignment from '../models/Assignment.js';
 import Submission from '../models/Submission.js';
+import Comment from '../models/Comment.js';
 import fs from 'fs';
 import path from 'path';
 
@@ -262,10 +263,11 @@ export const deleteCourse = async (req, res, next) => {
       });
     }
 
-    // Cascade delete enrollments, assignments, submissions
+    // Cascade delete enrollments, assignments, submissions, comments
     await Enrollment.deleteMany({ course: course._id });
     await Assignment.deleteMany({ course: course._id });
     await Submission.deleteMany({ course: course._id });
+    await Comment.deleteMany({ course: course._id });
     await Course.findByIdAndDelete(req.params.id);
 
     res.status(200).json({

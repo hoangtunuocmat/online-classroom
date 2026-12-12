@@ -197,14 +197,23 @@ const CourseDetail = () => {
                   </Link>
                 </motion.div>
               ) : isOwnerTeacher ? (
-                <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+                <div className="space-y-2.5">
+                  <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+                    <Link
+                      to={`/teacher/courses/${course._id}/edit`}
+                      className="w-full py-3.5 px-4 rounded-xl font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-md shadow-indigo-600/20 flex items-center justify-center gap-2 transition-all"
+                    >
+                      Quản lý nội dung bài học
+                    </Link>
+                  </motion.div>
                   <Link
-                    to={`/teacher/courses/${course._id}/edit`}
-                    className="w-full py-3.5 px-4 rounded-xl font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-md shadow-indigo-600/20 flex items-center justify-center gap-2 transition-all"
+                    to={`/courses/${course._id}/learn`}
+                    className="w-full py-2.5 px-4 rounded-xl font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 flex items-center justify-center gap-2 text-sm transition-all"
                   >
-                    Quản lý nội dung bài học
+                    <PlayCircle className="w-4 h-4" />
+                    Vào phòng học & Trả lời Hỏi đáp
                   </Link>
-                </motion.div>
+                </div>
               ) : (
                 <motion.button
                   whileHover={{ scale: 1.02 }}

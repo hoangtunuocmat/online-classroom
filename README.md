@@ -30,6 +30,10 @@ Dự án **Online Classroom Pro** là một hệ thống quản lý học tập 
   - Xem bài nộp của sinh viên (file đính kèm hoặc nội dung văn bản).
   - Chấm điểm số và nhập lời nhận xét, góp ý trực tiếp cho sinh viên.
 
+- **Hồ sơ Cá nhân & Trải nghiệm Chuyên nghiệp**:
+  - Trang quản lý hồ sơ cá nhân (`/profile`) cho phép cập nhật họ tên, tiểu sử (bio), chọn/thay đổi ảnh đại diện và đổi mật khẩu bảo mật.
+  - Hệ thống thông báo **Toast Animation** và **Modal Xác nhận** hiện đại thay thế hoàn toàn hộp thoại trình duyệt mặc định.
+
 ### 👨‍🎓 Dành cho Sinh viên (Student)
 - **Khám phá & Ghi danh**:
   - Xem danh mục khóa học đang mở, tìm kiếm theo từ khóa và lọc theo chuyên ngành.
@@ -37,11 +41,12 @@ Dự án **Online Classroom Pro** là một hệ thống quản lý học tập 
 - **Phòng học Trực tuyến**:
   - Xem danh sách bài giảng theo thứ tự đề cương.
   - Xem video hướng dẫn, đọc lý thuyết hoặc tải về tài liệu bài giảng định dạng PDF.
-  - Đánh dấu hoàn thành từng bài học để tự động cập nhật thanh tiến độ (Progress Bar %).
+  - Đánh dấu hoàn thành từng bài học để tự động cập nhật thanh tiến độ (Progress Bar %) và vòng tròn tiến độ.
+  - Tham gia **Thảo luận & Hỏi đáp (Q&A)** trực tiếp bên dưới từng bài giảng cùng Giảng viên và các bạn học.
 - **Làm & Nộp bài tập**:
-  - Xem danh sách bài tập của khóa học kèm hạn nộp và thang điểm.
+  - Xem danh sách bài tập của khóa học kèm hạn nộp (nhãn đếm ngược Deadline) và thang điểm.
   - Nộp bài tập dưới dạng văn bản (text/link GitHub) hoặc đính kèm tệp tin (PDF, ZIP, Word).
-  - Tra cứu điểm số và nhận xét từ giảng viên sau khi được chấm.
+  - Tra cứu điểm số và nhận xét từ giảng viên hoặc xem tổng hợp tại trang **Bảng điểm & Lịch nộp bài** (`/student/grades`).
 
 ### 🛡️ Dành cho Quản trị viên (Admin)
 - **Quản lý Người dùng**:
@@ -184,6 +189,8 @@ Trên trang Đăng nhập (`/login`), hệ thống đã tích hợp sẵn **các
 - `POST /api/auth/register` - Đăng ký tài khoản mới (Sinh viên/Giảng viên).
 - `POST /api/auth/login` - Đăng nhập nhận JWT Token.
 - `GET /api/auth/me` - Lấy thông tin tài khoản hiện tại *(Yêu cầu Token)*.
+- `PUT /api/auth/profile` - Cập nhật hồ sơ cá nhân *(Yêu cầu Token)*.
+- `PUT /api/auth/password` - Đổi mật khẩu bảo mật *(Yêu cầu Token)*.
 - `GET /api/users` - Danh sách người dùng hệ thống *(Admin)*.
 - `PATCH /api/users/:id/toggle-status` - Khóa/Mở khóa tài khoản *(Admin)*.
 - `DELETE /api/users/:id` - Xóa người dùng *(Admin)*.
@@ -218,8 +225,14 @@ Trên trang Đăng nhập (`/login`), hệ thống đã tích hợp sẵn **các
 - `PUT /api/assignments/:id` - Chỉnh sửa bài tập *(Teacher)*.
 - `DELETE /api/assignments/:id` - Xóa bài tập *(Teacher)*.
 - `POST /api/submissions` - Sinh viên nộp bài tập (upload file hoặc text) *(Student)*.
+- `GET /api/submissions/my-grades` - Tổng hợp bảng điểm & hạn nộp của sinh viên *(Student)*.
 - `GET /api/submissions/assignment/:assignmentId` - Xem danh sách bài nộp của sinh viên *(Teacher)*.
 - `PUT /api/submissions/:id/grade` - Chấm điểm và nhập nhận xét *(Teacher)*.
+
+### Thảo luận Bài giảng (`/api/comments`)
+- `GET /api/comments/course/:courseId/lesson/:lessonId` - Xem danh sách bình luận/hỏi đáp trong bài học.
+- `POST /api/comments` - Đăng bình luận hoặc câu hỏi mới.
+- `DELETE /api/comments/:id` - Xóa bình luận *(Tác giả / Giảng viên / Admin)*.
 
 ---
 

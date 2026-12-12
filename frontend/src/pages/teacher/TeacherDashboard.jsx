@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import axiosClient from '../../api/axiosClient';
 import LoadingSpinner from '../../components/LoadingSpinner';
+import { useToast } from '../../context/ToastContext';
 import { AnimatedCounter, ModalBackdrop } from '../../components/MotionPrimitives';
 import {
   BookOpen,
@@ -18,6 +19,7 @@ import {
 } from 'lucide-react';
 
 const TeacherDashboard = () => {
+  const { toast, confirm } = useToast();
   const [courses, setCourses] = useState([]);
   const [loading, setLoading] = useState(true);
   const [deletingId, setDeletingId] = useState(null);
@@ -64,18 +66,22 @@ const TeacherDashboard = () => {
   };
 
   const handleDeleteCourse = async (courseId) => {
-    if (!window.confirm('Bạn có chắc chắn muốn xóa khóa học này cùng toàn bộ bài học và bài tập liên quan?')) {
-      return;
-    }
+    const ok = await confirm({
+      title: 'Xóa khóa học',
+      message: 'Bạn có chắc chắn muốn xóa khóa học này cùng toàn bộ bài học, bài tập và bình luận liên quan?',
+      confirmText: 'Xóa khóa học',
+    });
+    if (!ok) return;
 
     setDeletingId(courseId);
     try {
       const res = await axiosClient.delete(`/courses/${courseId}`);
       if (res.success) {
         setCourses((prev) => prev.filter((c) => c._id !== courseId));
+        toast.success('Đã xóa khóa học thành công');
       }
     } catch (err) {
-      alert(err.message || 'Xóa khóa học thất bại');
+      toast.error(err.message || 'Xóa khóa học thất bại');
     } finally {
       setDeletingId(null);
     }

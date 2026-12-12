@@ -3,9 +3,11 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import axiosClient from '../../api/axiosClient';
 import LoadingSpinner from '../../components/LoadingSpinner';
+import { useToast } from '../../context/ToastContext';
 import { Layers, Search, Eye, EyeOff, Trash2, ExternalLink } from 'lucide-react';
 
 const ManageCourses = () => {
+  const { toast, confirm } = useToast();
   const [courses, setCourses] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -45,21 +47,30 @@ const ManageCourses = () => {
         setCourses((prev) =>
           prev.map((c) => (c._id === course._id ? { ...c, status: newStatus } : c))
         );
+        toast.success(
+          newStatus === 'published' ? 'Đã công khai khóa học' : 'Đã tạm ẩn khóa học'
+        );
       }
     } catch (err) {
-      alert(err.message || 'Cập nhật trạng thái thất bại');
+      toast.error(err.message || 'Cập nhật trạng thái thất bại');
     }
   };
 
   const handleDelete = async (courseId) => {
-    if (!window.confirm('Bạn có chắc muốn xóa khóa học này khỏi hệ thống?')) return;
+    const ok = await confirm({
+      title: 'Xóa khóa học trên hệ thống',
+      message: 'Bạn có chắc muốn xóa khóa học này cùng toàn bộ dữ liệu liên quan?',
+      confirmText: 'Xóa vĩnh viễn',
+    });
+    if (!ok) return;
     try {
       const res = await axiosClient.delete(`/courses/${courseId}`);
       if (res.success) {
         setCourses((prev) => prev.filter((c) => c._id !== courseId));
+        toast.success('Đã xóa khóa học thành công');
       }
     } catch (err) {
-      alert(err.message || 'Xóa khóa học thất bại');
+      toast.error(err.message || 'Xóa khóa học thất bại');
     }
   };
 

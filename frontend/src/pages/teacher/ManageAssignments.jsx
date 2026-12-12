@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import axiosClient from '../../api/axiosClient';
 import LoadingSpinner from '../../components/LoadingSpinner';
+import { useToast } from '../../context/ToastContext';
 import { resolveFileUrl } from '../../utils/fileUrl';
 import { ModalBackdrop } from '../../components/MotionPrimitives';
 import {
@@ -18,6 +19,7 @@ import {
 } from 'lucide-react';
 
 const ManageAssignments = () => {
+  const { toast, confirm } = useToast();
   const [courses, setCourses] = useState([]);
   const [selectedCourseId, setSelectedCourseId] = useState('');
   const [assignments, setAssignments] = useState([]);
@@ -178,16 +180,21 @@ const ManageAssignments = () => {
 
   const handleDeleteAssignment = async (assignId, e) => {
     e.stopPropagation();
-    if (!window.confirm('Bạn có chắc muốn xóa bài tập này cùng toàn bộ bài nộp?')) return;
+    const ok = await confirm({
+      title: 'Xóa bài tập',
+      message: 'Bạn có chắc muốn xóa bài tập này cùng toàn bộ bài nộp của sinh viên?',
+      confirmText: 'Xóa bài tập',
+    });
+    if (!ok) return;
 
     try {
       const res = await axiosClient.delete(`/assignments/${assignId}`);
       if (res.success) {
-        setMessage({ text: 'Đã xóa bài tập thành công', type: 'success' });
+        toast.success('Đã xóa bài tập thành công');
         fetchAssignments();
       }
     } catch (err) {
-      setMessage({ text: err.message || 'Xóa bài tập thất bại', type: 'error' });
+      toast.error(err.message || 'Xóa bài tập thất bại');
     }
   };
 
@@ -214,9 +221,10 @@ const ManageAssignments = () => {
         );
         setGradingSubmission(null);
         fetchAssignments();
+        toast.success('Đã lưu điểm và nhận xét cho sinh viên!');
       }
     } catch (err) {
-      alert(err.message || 'Lỗi khi chấm điểm');
+      toast.error(err.message || 'Lỗi khi chấm điểm');
     } finally {
       setSavingGrade(false);
     }

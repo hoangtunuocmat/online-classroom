@@ -1,6 +1,7 @@
 import Submission from '../models/Submission.js';
 import Assignment from '../models/Assignment.js';
 import Course from '../models/Course.js';
+import Enrollment from '../models/Enrollment.js';
 
 // @desc    Submit an assignment (file or text)
 // @route   POST /api/submissions
@@ -185,6 +186,53 @@ export const gradeSubmission = async (req, res, next) => {
       success: true,
       message: 'Chấm điểm bài nộp thành công',
       data: submission,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Get student's grade & assignment overview across all enrolled courses
+// @route   GET /api/submissions/my-grades
+// @access  Private/Student
+export const getMyGradesOverview = async (req, res, next) => {
+  try {
+    const enrollments = await Enrollment.find({ student: req.user._id }).populate('course', 'title');
+    const courseIds = enrollments.map((e) => e.course?._id).filter(Boolean);
+
+    const assignments = await Assignment.find({ course: { $in: courseIds } })
+      .populate('course', 'title')
+      .sort({ dueDate: 1 });
+
+    const submissions = await Submission.find({
+      student: req.user._id,
+      course: { $in: courseIds },
+    });
+
+    const subMap = new Map();
+    submissions.forEach((s) => subMap.set(s.assignment.toString(), s));
+
+    const items = assignments.map((assign) => ({
+      ...assign.toObject(),
+      mySubmission: subMap.get(assign._id.toString()) || null,
+    }));
+
+    const gradedItems = items.filter((i) => i.mySubmission?.status === 'graded');
+    const totalScore = gradedItems.reduce((acc, i) => acc + (i.mySubmission.score || 0), 0);
+    const totalMax = gradedItems.reduce((acc, i) => acc + (i.maxScore || 100), 0);
+    const averagePercent = totalMax > 0 ? Math.round((totalScore / totalMax) * 100) : 0;
+
+    res.status(200).json({
+      success: true,
+      data: {
+        items,
+        summary: {
+          totalAssignments: items.length,
+          submittedCount: items.filter((i) => i.mySubmission).length,
+          gradedCount: gradedItems.length,
+          averagePercent,
+        },
+      },
     });
   } catch (error) {
     next(error);

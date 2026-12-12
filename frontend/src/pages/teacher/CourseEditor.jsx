@@ -3,6 +3,7 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import axiosClient from '../../api/axiosClient';
 import LoadingSpinner from '../../components/LoadingSpinner';
+import { useToast } from '../../context/ToastContext';
 import {
   Save,
   PlusCircle,
@@ -21,6 +22,7 @@ const CourseEditor = () => {
   const { id } = useParams();
   const isEditMode = Boolean(id);
   const navigate = useNavigate();
+  const { toast, confirm } = useToast();
 
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(isEditMode);
@@ -181,16 +183,22 @@ const CourseEditor = () => {
   };
 
   const handleDeleteLesson = async (lessonId) => {
-    if (!window.confirm('Bạn có chắc muốn xóa bài học này?')) return;
+    const ok = await confirm({
+      title: 'Xóa bài học',
+      message: 'Bạn có chắc muốn xóa bài học này khỏi đề cương khóa học?',
+      confirmText: 'Xóa bài học',
+    });
+    if (!ok) return;
 
     try {
       const res = await axiosClient.delete(`/courses/${id}/lessons/${lessonId}`);
       if (res.success) {
         setLessons(res.data);
         if (editingLessonId === lessonId) resetLessonForm();
+        toast.info('Đã xóa bài học');
       }
     } catch (err) {
-      alert(err.message || 'Xóa bài học thất bại');
+      toast.error(err.message || 'Xóa bài học thất bại');
     }
   };
 

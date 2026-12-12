@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import axiosClient from '../../api/axiosClient';
 import LoadingSpinner from '../../components/LoadingSpinner';
+import { useToast } from '../../context/ToastContext';
 import {
   StaggerContainer,
   StaggerItem,
@@ -19,6 +20,7 @@ import {
 } from 'lucide-react';
 
 const ManageCategories = () => {
+  const { toast, confirm } = useToast();
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -98,15 +100,21 @@ const ManageCategories = () => {
   };
 
   const handleDelete = async (catId) => {
-    if (!window.confirm('Bạn có chắc chắn muốn xóa danh mục này?')) return;
+    const ok = await confirm({
+      title: 'Xóa danh mục khóa học',
+      message: 'Bạn có chắc chắn muốn xóa danh mục này?',
+      confirmText: 'Xóa danh mục',
+    });
+    if (!ok) return;
 
     try {
       const res = await axiosClient.delete(`/categories/${catId}`);
       if (res.success) {
         setCategories((prev) => prev.filter((c) => c._id !== catId));
+        toast.success('Đã xóa danh mục thành công');
       }
     } catch (err) {
-      alert(err.message || 'Xóa danh mục thất bại');
+      toast.error(err.message || 'Xóa danh mục thất bại');
     }
   };
 
