@@ -84,29 +84,30 @@ export const AnimatedDonutChart = ({ title, subtitle, segments = [], centerLabel
               strokeWidth={strokeWidth}
             />
             {total > 0 &&
-              segments.map((seg, i) => {
-                const segLength = (seg.value / total) * circumference;
-                const dashArray = `${segLength} ${circumference - segLength}`;
-                const dashOffset = -cumulativeOffset;
-                cumulativeOffset += segLength;
+              segments
+                .filter((seg) => seg.value > 0)
+                .map((seg, i) => {
+                  const segLength = (seg.value / total) * circumference;
+                  const dashArray = `${segLength} ${circumference - segLength}`;
+                  const dashOffset = -cumulativeOffset;
+                  cumulativeOffset += segLength;
 
-                return (
-                  <motion.circle
-                    key={seg.label}
-                    cx={size / 2}
-                    cy={size / 2}
-                    r={radius}
-                    fill="none"
-                    stroke={seg.color}
-                    strokeWidth={strokeWidth}
-                    strokeDasharray={dashArray}
-                    strokeDashoffset={dashOffset}
-                    initial={{ opacity: 0, pathLength: 0 }}
-                    animate={{ opacity: 1, pathLength: 1 }}
-                    transition={{ duration: 0.75, delay: i * 0.12 }}
-                  />
-                );
-              })}
+                  return (
+                    <motion.circle
+                      key={seg.label}
+                      cx={size / 2}
+                      cy={size / 2}
+                      r={radius}
+                      fill="none"
+                      stroke={seg.color}
+                      strokeWidth={strokeWidth}
+                      strokeDasharray={dashArray}
+                      initial={{ opacity: 0, strokeDashoffset: dashOffset + 40 }}
+                      animate={{ opacity: 1, strokeDashoffset: dashOffset }}
+                      transition={{ duration: 0.75, delay: i * 0.1, ease: [0.22, 1, 0.36, 1] }}
+                    />
+                  );
+                })}
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
             <span className="text-xl font-extrabold text-slate-900">{total}</span>
