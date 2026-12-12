@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import axiosClient from '../../api/axiosClient';
 import LoadingSpinner from '../../components/LoadingSpinner';
+import CertificateModal from '../../components/CertificateModal';
+import { useAuth } from '../../context/AuthContext';
 import {
   StaggerContainer,
   StaggerItem,
@@ -17,8 +19,10 @@ import {
 } from 'lucide-react';
 
 const MyCourses = () => {
+  const { user } = useAuth();
   const [enrollments, setEnrollments] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [certCourse, setCertCourse] = useState(null);
 
   useEffect(() => {
     const fetchMyEnrollments = async () => {
@@ -134,13 +138,27 @@ const MyCourses = () => {
                       </div>
                     </div>
 
-                    <Link
-                      to={`/courses/${course._id}/learn`}
-                      className="w-full py-2.5 px-4 rounded-xl text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 flex items-center justify-center gap-2 shadow-sm hover:shadow-md hover:shadow-indigo-500/20 transition-all"
-                    >
-                      <PlayCircle className="w-4 h-4" />
-                      <span>{progress === 100 ? 'Ôn tập lại' : 'Tiếp tục học bài'}</span>
-                    </Link>
+                    <div className="space-y-2">
+                      <Link
+                        to={`/courses/${course._id}/learn`}
+                        className="w-full py-2.5 px-4 rounded-xl text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 flex items-center justify-center gap-2 shadow-sm hover:shadow-md hover:shadow-indigo-500/20 transition-all"
+                      >
+                        <PlayCircle className="w-4 h-4" />
+                        <span>{progress === 100 ? 'Ôn tập lại' : 'Tiếp tục học bài'}</span>
+                      </Link>
+
+                      {progress === 100 && (
+                        <motion.button
+                          whileHover={{ scale: 1.02 }}
+                          whileTap={{ scale: 0.98 }}
+                          onClick={() => setCertCourse(course)}
+                          className="w-full py-2 px-4 rounded-xl text-xs font-extrabold text-amber-800 bg-gradient-to-r from-amber-50 to-yellow-50 hover:from-amber-100 hover:to-yellow-100 border border-amber-300 flex items-center justify-center gap-1.5 shadow-sm transition-all"
+                        >
+                          <Award className="w-4 h-4 text-amber-600" />
+                          Xem Chứng nhận Hoàn thành
+                        </motion.button>
+                      )}
+                    </div>
                   </div>
                 </TiltSpotlightCard>
               </StaggerItem>
@@ -169,6 +187,16 @@ const MyCourses = () => {
           </Link>
         </motion.div>
       )}
+
+      {/* Certificate Modal */}
+      <CertificateModal
+        isOpen={Boolean(certCourse)}
+        onClose={() => setCertCourse(null)}
+        studentName={user?.fullName}
+        courseTitle={certCourse?.title}
+        teacherName={certCourse?.teacher?.fullName}
+        courseId={certCourse?._id}
+      />
     </div>
   );
 };

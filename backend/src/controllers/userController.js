@@ -1,4 +1,68 @@
 import User from '../models/User.js';
+import Course from '../models/Course.js';
+import Enrollment from '../models/Enrollment.js';
+import Assignment from '../models/Assignment.js';
+import Submission from '../models/Submission.js';
+
+// @desc    Get system-wide analytics stats (Admin)
+// @route   GET /api/users/stats
+// @access  Private/Admin
+export const getSystemStats = async (req, res, next) => {
+  try {
+    const [
+      totalUsers,
+      activeUsers,
+      studentsCount,
+      teachersCount,
+      adminsCount,
+      publishedCourses,
+      draftCourses,
+      totalEnrollments,
+      totalAssignments,
+      totalSubmissions,
+      gradedSubmissions,
+    ] = await Promise.all([
+      User.countDocuments(),
+      User.countDocuments({ isActive: true }),
+      User.countDocuments({ role: 'student' }),
+      User.countDocuments({ role: 'teacher' }),
+      User.countDocuments({ role: 'admin' }),
+      Course.countDocuments({ status: 'published' }),
+      Course.countDocuments({ status: 'draft' }),
+      Enrollment.countDocuments(),
+      Assignment.countDocuments(),
+      Submission.countDocuments(),
+      Submission.countDocuments({ status: 'graded' }),
+    ]);
+
+    res.status(200).json({
+      success: true,
+      data: {
+        users: {
+          total: totalUsers,
+          active: activeUsers,
+          locked: totalUsers - activeUsers,
+          students: studentsCount,
+          teachers: teachersCount,
+          admins: adminsCount,
+        },
+        courses: {
+          published: publishedCourses,
+          draft: draftCourses,
+          total: publishedCourses + draftCourses,
+        },
+        learning: {
+          enrollments: totalEnrollments,
+          assignments: totalAssignments,
+          submissions: totalSubmissions,
+          gradedSubmissions,
+        },
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
 
 // @desc    Get all users (with filtering by role, search by name/email)
 // @route   GET /api/users

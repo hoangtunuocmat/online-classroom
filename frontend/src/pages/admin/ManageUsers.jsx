@@ -3,11 +3,14 @@ import { motion } from 'framer-motion';
 import axiosClient from '../../api/axiosClient';
 import LoadingSpinner from '../../components/LoadingSpinner';
 import { useToast } from '../../context/ToastContext';
-import { Users, Search, Lock, Unlock, Trash2 } from 'lucide-react';
+import { AnimatedCounter } from '../../components/MotionPrimitives';
+import { AnimatedDonutChart } from '../../components/Charts';
+import { Users, Search, Lock, Unlock, Trash2, BookOpen, GraduationCap, FileCheck } from 'lucide-react';
 
 const ManageUsers = () => {
   const { toast, confirm } = useToast();
   const [users, setUsers] = useState([]);
+  const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [roleFilter, setRoleFilter] = useState('');
@@ -19,9 +22,15 @@ const ManageUsers = () => {
       if (searchVal.trim()) params.search = searchVal.trim();
       if (roleVal) params.role = roleVal;
 
-      const res = await axiosClient.get('/users', { params });
-      if (res.success) {
-        setUsers(res.data);
+      const [usersRes, statsRes] = await Promise.all([
+        axiosClient.get('/users', { params }),
+        axiosClient.get('/users/stats').catch(() => null),
+      ]);
+      if (usersRes.success) {
+        setUsers(usersRes.data);
+      }
+      if (statsRes?.success) {
+        setStats(statsRes.data);
       }
     } catch (err) {
       console.error('Error fetching users:', err.message);
@@ -104,6 +113,85 @@ const ManageUsers = () => {
           Tổng số: {users.length} tài khoản
         </span>
       </motion.div>
+
+      {/* Admin System Analytics Charts & KPIs */}
+      {stats && (
+        <div className="space-y-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm flex items-center gap-4">
+              <div className="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                <Users className="w-6 h-6" />
+              </div>
+              <div>
+                <p className="text-xs font-bold text-slate-500 uppercase">Tổng tài khoản</p>
+                <h3 className="text-2xl font-extrabold text-slate-900">
+                  <AnimatedCounter value={stats.users.total} />
+                </h3>
+              </div>
+            </div>
+            <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm flex items-center gap-4">
+              <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                <BookOpen className="w-6 h-6" />
+              </div>
+              <div>
+                <p className="text-xs font-bold text-slate-500 uppercase">Khóa học mở</p>
+                <h3 className="text-2xl font-extrabold text-slate-900">
+                  <AnimatedCounter value={stats.courses.published} />
+                </h3>
+              </div>
+            </div>
+            <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm flex items-center gap-4">
+              <div className="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
+                <GraduationCap className="w-6 h-6" />
+              </div>
+              <div>
+                <p className="text-xs font-bold text-slate-500 uppercase">Lượt ghi danh</p>
+                <h3 className="text-2xl font-extrabold text-slate-900">
+                  <AnimatedCounter value={stats.learning.enrollments} />
+                </h3>
+              </div>
+            </div>
+            <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm flex items-center gap-4">
+              <div className="w-12 h-12 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center">
+                <FileCheck className="w-6 h-6" />
+              </div>
+              <div>
+                <p className="text-xs font-bold text-slate-500 uppercase">Bài đã chấm</p>
+                <h3 className="text-2xl font-extrabold text-slate-900">
+                  <AnimatedCounter value={stats.learning.gradedSubmissions} />
+                  <span className="text-xs text-slate-400 font-semibold">
+                    /{stats.learning.submissions}
+                  </span>
+                </h3>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <AnimatedDonutChart
+              title="Phân bố Vai trò Người dùng"
+              subtitle="Tỷ lệ Sinh viên, Giảng viên và Quản trị viên"
+              centerLabel="Users"
+              segments={[
+                { label: 'Sinh viên (Student)', value: stats.users.students, color: '#10b981' },
+                { label: 'Giảng viên (Teacher)', value: stats.users.teachers, color: '#f59e0b' },
+                { label: 'Quản trị viên (Admin)', value: stats.users.admins, color: '#ef4444' },
+              ]}
+            />
+            <AnimatedDonutChart
+              title="Trạng thái Khóa học & Tài khoản"
+              subtitle="Theo dõi hoạt động toàn nền tảng"
+              centerLabel="Active"
+              segments={[
+                { label: 'Tài khoản hoạt động', value: stats.users.active, color: '#4f46e5' },
+                { label: 'Tài khoản bị khóa', value: stats.users.locked, color: '#f43f5e' },
+                { label: 'Khóa học công khai', value: stats.courses.published, color: '#06b6d4' },
+                { label: 'Khóa học bản nháp', value: stats.courses.draft, color: '#94a3b8' },
+              ]}
+            />
+          </div>
+        </div>
+      )}
 
       {/* Filter and Search Bar */}
       <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">

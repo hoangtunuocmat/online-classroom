@@ -47,6 +47,7 @@ Dự án **Online Classroom Pro** là một hệ thống quản lý học tập 
   - Xem danh sách bài tập của khóa học kèm hạn nộp (nhãn đếm ngược Deadline) và thang điểm.
   - Nộp bài tập dưới dạng văn bản (text/link GitHub) hoặc đính kèm tệp tin (PDF, ZIP, Word).
   - Tra cứu điểm số và nhận xét từ giảng viên hoặc xem tổng hợp tại trang **Bảng điểm & Lịch nộp bài** (`/student/grades`).
+  - Nhận **Chứng nhận Hoàn thành Khóa học** (kèm con dấu và chức năng in/lưu PDF) khi đạt tiến độ 100%.
 
 ### 🛡️ Dành cho Quản trị viên (Admin)
 - **Quản lý Người dùng**:
@@ -191,6 +192,7 @@ Trên trang Đăng nhập (`/login`), hệ thống đã tích hợp sẵn **các
 - `GET /api/auth/me` - Lấy thông tin tài khoản hiện tại *(Yêu cầu Token)*.
 - `PUT /api/auth/profile` - Cập nhật hồ sơ cá nhân *(Yêu cầu Token)*.
 - `PUT /api/auth/password` - Đổi mật khẩu bảo mật *(Yêu cầu Token)*.
+- `GET /api/users/stats` - Thống kê tổng quan toàn hệ thống cho biểu đồ *(Admin)*.
 - `GET /api/users` - Danh sách người dùng hệ thống *(Admin)*.
 - `PATCH /api/users/:id/toggle-status` - Khóa/Mở khóa tài khoản *(Admin)*.
 - `DELETE /api/users/:id` - Xóa người dùng *(Admin)*.

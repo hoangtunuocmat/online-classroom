@@ -201,6 +201,13 @@ const seedData = async () => {
       completedLessons: [course2.lessons[0]._id],
     });
 
+    // 100% completed course for student1 to showcase Completion Certificate
+    await Enrollment.create({
+      course: course3._id,
+      student: student1._id,
+      completedLessons: [course3.lessons[0]._id],
+    });
+
     await Enrollment.create({
       course: course1._id,
       student: student2._id,

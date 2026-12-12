@@ -5,6 +5,7 @@ import axiosClient from '../../api/axiosClient';
 import LoadingSpinner from '../../components/LoadingSpinner';
 import { useToast } from '../../context/ToastContext';
 import { AnimatedCounter, ModalBackdrop } from '../../components/MotionPrimitives';
+import { AnimatedBarChart } from '../../components/Charts';
 import {
   BookOpen,
   Users,
@@ -194,6 +195,32 @@ const TeacherDashboard = () => {
           </div>
         </motion.div>
       </div>
+
+      {/* Animated Charts (only when courses exist) */}
+      {courses.length > 0 && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <AnimatedBarChart
+            title="Số lượng Sinh viên theo Khóa học"
+            subtitle="Thống kê lượt ghi danh trực tiếp trên các lớp của bạn"
+            data={courses.map((c) => ({
+              label: c.title,
+              value: c.studentCount || 0,
+              unit: 'SV',
+              color: 'bg-gradient-to-r from-indigo-600 to-cyan-500',
+            }))}
+          />
+          <AnimatedBarChart
+            title="Số lượng Bài giảng & Tài liệu"
+            subtitle="Phân bổ khối lượng bài giảng trên từng khóa học"
+            data={courses.map((c) => ({
+              label: c.title,
+              value: c.lessons?.length || 0,
+              unit: 'bài',
+              color: 'bg-gradient-to-r from-purple-600 to-pink-500',
+            }))}
+          />
+        </div>
+      )}
 
       {/* Courses List Table */}
       <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">

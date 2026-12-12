@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import axiosClient from '../../api/axiosClient';
 import LoadingSpinner from '../../components/LoadingSpinner';
 import LessonDiscussion from '../../components/LessonDiscussion';
+import CertificateModal from '../../components/CertificateModal';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { resolveFileUrl } from '../../utils/fileUrl';
@@ -38,6 +39,7 @@ const CourseLearningView = () => {
   const [assignments, setAssignments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showPdfPreview, setShowPdfPreview] = useState(false);
+  const [showCertificate, setShowCertificate] = useState(false);
   const [celebrateKey, setCelebrateKey] = useState(0);
 
   // Assignment submission state
@@ -457,6 +459,18 @@ const CourseLearningView = () => {
                 <CircularProgressRing progress={progressPercent} size={70} strokeWidth={6} />
               </div>
 
+              {isStudent && progressPercent === 100 && (
+                <motion.button
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.97 }}
+                  onClick={() => setShowCertificate(true)}
+                  className="w-full py-2.5 px-4 rounded-2xl text-xs font-extrabold text-amber-900 bg-gradient-to-r from-amber-100 via-yellow-50 to-amber-100 hover:from-amber-200 hover:to-yellow-100 border border-amber-300 shadow-sm flex items-center justify-center gap-2 transition-all"
+                >
+                  <Award className="w-4 h-4 text-amber-600" />
+                  Nhận Chứng nhận Hoàn thành
+                </motion.button>
+              )}
+
               <h3 className="font-bold text-sm text-slate-900 uppercase tracking-wider">
                 Danh sách bài giảng
               </h3>
@@ -728,6 +742,15 @@ const CourseLearningView = () => {
           </div>
         </div>
       )}
+
+      <CertificateModal
+        isOpen={showCertificate}
+        onClose={() => setShowCertificate(false)}
+        studentName={user?.fullName}
+        courseTitle={course?.title}
+        teacherName={course?.teacher?.fullName}
+        courseId={course?._id}
+      />
     </div>
   );
 };

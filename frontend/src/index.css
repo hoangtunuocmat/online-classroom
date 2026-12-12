@@ -62,3 +62,18 @@
   transform: translateX(-100%);
   animation: shimmer 2s infinite;
 }
+
+@media print {
+  header,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+  }
+  .print-certificate {
+    box-shadow: none !important;
+    margin: 0 auto !important;
+  }
+}
